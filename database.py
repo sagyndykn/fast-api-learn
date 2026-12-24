@@ -1,18 +1,24 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase,sessionmaker 
+from sqlalchemy.orm import DeclarativeBase 
+
+from sqlalchemy.ext.asyncio import (
+    AsyncSession,
+    create_async_engine,
+    async_sessionmaker
+)
 
 DATABASE_URL = ("postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_db")
+ASYNC_DATABASE_URL = ("postgresql+asyncpg://postgres:postgres@localhost:5432/fastapi_db")
 
-engine = create_engine(
-    DATABASE_URL,
+engine = create_async_engine(
+    ASYNC_DATABASE_URL,
     echo = True
 )
 
-SessionLocal = sessionmaker(bind=engine)
+SessionLocal = async_sessionmaker(bind=engine,expire_on_commit=False)
 
 class Base(DeclarativeBase):
     pass
-
-def get_db():
-    with SessionLocal() as db:
+ 
+async def get_db():
+    async with SessionLocal() as db:
         yield db

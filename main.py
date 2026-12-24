@@ -1,14 +1,19 @@
 from fastapi import FastAPI
 from routers.user_router import router
-from database import Base, engine
-from models.user import User
+from database import engine
+from contextlib import asynccontextmanager
 
-Base.metadata.create_all(bind=engine)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        yield
+    finally:
+        await engine.dispose()
 
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 app.include_router(router)
 
 @app.get("/")
-def read_root():
+async def read_root():
     return {"message" : "Project running"}
