@@ -11,7 +11,6 @@ class UserRepository:
     def __init__(self,db:AsyncSession):
         self.db = db
     
-
     async def save(self,request:UserRequest) -> UserResponse:
         async with self.db.begin():
             user = User(

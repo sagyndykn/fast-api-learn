@@ -4,6 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from database import Base, DATABASE_URL
 from models.user import User
+from models.post import Post
 
 from alembic import context
 

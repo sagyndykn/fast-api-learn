@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from routers.user_router import router
+from routers.user_router import router as user_router
+from routers.post_router import router as post_router
 from database import engine
 from contextlib import asynccontextmanager
 
@@ -10,9 +11,10 @@ async def lifespan(app: FastAPI):
     finally:
         await engine.dispose()
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(version = "0.2.0",lifespan=lifespan)
 
-app.include_router(router)
+app.include_router(user_router)
+app.include_router(post_router)
 
 @app.get("/")
 async def read_root():
