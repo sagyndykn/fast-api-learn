@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from routers.user_router import router as user_router
 from routers.post_router import router as post_router
 from database import engine
+from models.tag import Tag
 from contextlib import asynccontextmanager
 
 @asynccontextmanager

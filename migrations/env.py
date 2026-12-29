@@ -5,7 +5,7 @@ from sqlalchemy import pool
 from database import Base, DATABASE_URL
 from models.user import User
 from models.post import Post
-
+from models.tag import Tag
 from alembic import context
 
 # this is the Alembic Config object, which provides
