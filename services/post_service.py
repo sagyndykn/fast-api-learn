@@ -1,7 +1,7 @@
 from fastapi import Depends, HTTPException
 from repositories.post_repository import PostRepository, get_post_repository
 
-from schemas.post_schema import PostRequest,PostResponse
+from schemas.post_schema import PostRequest,PostResponse, PostWithTags
 
 class PostService:
 
@@ -43,6 +43,19 @@ class PostService:
 
         if not deleted:
             raise HTTPException(404,"Post not found") 
+
+    async def get_all_posts_with_tags(self) -> list[PostWithTags]:
+        return await self.repository.find_all_with_tags()
+    
+    async def get_all_posts_by_tag_id(self,tag_id: int) -> list[PostWithTags]:
+        return await self.repository.find_all_by_tag_id(tag_id)
+        
+    async def add_tag(self, post_id: int, tag_id: int) -> None:
+        added = await self.repository.add_tag(post_id, tag_id)
+
+        if not added:
+            raise HTTPException(404, "Post or tag not found")
+
 
 async def get_post_service(repository:PostRepository = Depends(get_post_repository)) -> PostService:
     return PostService(repository)

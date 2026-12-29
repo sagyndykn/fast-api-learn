@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Response
 from services.post_service import PostService,get_post_service
-from schemas.post_schema import PostRequest,PostResponse
+from schemas.post_schema import PostRequest,PostResponse, PostWithTags
 
 router = APIRouter(
     prefix = "/posts",
@@ -14,6 +14,10 @@ async def create_post(user_id: int,request: PostRequest,service:PostService = De
 @router.get("",response_model=list[PostResponse])
 async def get_all_posts(service:PostService = Depends(get_post_service)):
     return await service.get_all_posts()
+
+@router.get("/with-tags")
+async def get_all_posts_with_tags(service:PostService = Depends(get_post_service)) -> list[PostWithTags]:
+    return await service.get_all_posts_with_tags()
 
 @router.get("/{post_id}",response_model=PostResponse)
 async def get_by_id(post_id: int,service:PostService = Depends(get_post_service)):
@@ -30,4 +34,17 @@ async def update_post(post_id: int, request: PostRequest, service: PostService =
 @router.delete("/{post_id}",status_code=204)
 async def delete_post(post_id: int,service:PostService = Depends(get_post_service)):
     await service.delete(post_id)
+    return Response(status_code=204)
+
+@router.get("/tag/{tag_id}")
+async def get_all_posts_by_tag_id(tag_id: int,service:PostService = Depends(get_post_service)) -> list[PostWithTags]:
+    return await service.get_all_posts_by_tag_id(tag_id)
+
+@router.post("/{post_id}/tags/{tag_id}", status_code=204)
+async def add_tag(
+    post_id: int,
+    tag_id: int,
+    service: PostService = Depends(get_post_service)
+):
+    await service.add_tag(post_id, tag_id)
     return Response(status_code=204)
