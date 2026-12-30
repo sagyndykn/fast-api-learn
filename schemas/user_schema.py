@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from models.user_role import UserRole
 from schemas.post_schema import PostResponse
 
 
@@ -13,7 +14,7 @@ class UserRequest(UserBase):
 
 class UserResponse(UserRequest):
     id: int
-
+    role: UserRole
     model_config = ConfigDict(from_attributes=True)
 
 

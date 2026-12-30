@@ -1,7 +1,8 @@
-from sqlalchemy import String,Index,text
+from sqlalchemy import String,Index,text,Enum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
+from models.user_role import UserRole
 
 class User(Base):
     __tablename__ = "users"
@@ -19,6 +20,12 @@ class User(Base):
     age: Mapped[int] = mapped_column(nullable=False)
     email: Mapped[str | None] = mapped_column(
         String(255), nullable=True
+    )
+    role: Mapped[UserRole] = mapped_column(
+        Enum(UserRole),
+        default=UserRole.USER,
+        server_default=UserRole.USER.value,
+        nullable=False
     )
     password_hash: Mapped[str | None] = mapped_column(String(255),nullable=True)
     posts: Mapped[list["Post"]] = relationship(

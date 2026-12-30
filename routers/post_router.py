@@ -31,11 +31,11 @@ async def get_all_by_user_id(user_id: int, service: PostService = Depends(get_po
 
 @router.put("/{post_id}", response_model=PostResponse)
 async def update_post(post_id: int, request: PostRequest,current_user: UserResponse = Depends(get_current_user) ,service: PostService = Depends(get_post_service)):
-    return await service.update(post_id, current_user.id, request)
+    return await service.update(post_id, current_user, request)
 
 @router.delete("/{post_id}",status_code=204)
 async def delete_post(post_id: int, current_user: UserResponse = Depends(get_current_user),service:PostService = Depends(get_post_service)):
-    await service.delete(post_id,current_user.id)
+    await service.delete(post_id,current_user)
     return Response(status_code=204)
 
 @router.get("/tag/{tag_id}")
@@ -49,5 +49,5 @@ async def add_tag(
     current_user: UserResponse = Depends(get_current_user),
     service: PostService = Depends(get_post_service)
 ):
-    await service.add_tag(post_id, tag_id, current_user.id)
+    await service.add_tag(post_id, tag_id, current_user)
     return Response(status_code=204)
