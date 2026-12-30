@@ -60,12 +60,13 @@ class PostRepository:
         ]
 
     async def find_by_id(self,post_id:int) -> PostResponse | None:
-        post = await self.db.get(Post, post_id)
+        async with self.db.begin():
+            post = await self.db.get(Post, post_id)
 
-        if post is None:
-            return None
+            if post is None:
+                return None
 
-        return PostResponse.model_validate(post)
+            return PostResponse.model_validate(post)
     
     async def update(self, post_id: int, request: PostRequest) -> PostResponse | None:
         async with self.db.begin():

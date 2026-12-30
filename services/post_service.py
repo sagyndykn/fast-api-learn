@@ -30,15 +30,19 @@ class PostService:
     async def get_all_by_user_id(self,user_id: int) -> list[PostResponse]:
         return await self.repository.find_all_by_user_id(user_id)
     
-    async def update(self, post_id: int, request: PostRequest) -> PostResponse:
-        post = await self.repository.update(post_id ,request) 
+    async def update(self, post_id: int, user_id: int, request: PostRequest) -> PostResponse:
+        await self._check_owner(post_id,user_id)
+        
+        post = await self.repository.update(post_id , request) 
 
         if post is None:
             raise HTTPException(404,"Post not found")
 
         return post
 
-    async def delete(self,post_id: int):
+    async def delete(self,post_id: int, user_id: int) -> None:
+        await self._check_owner(post_id,user_id)
+
         deleted = await self.repository.delete(post_id) 
 
         if not deleted:
@@ -50,12 +54,19 @@ class PostService:
     async def get_all_posts_by_tag_id(self,tag_id: int) -> list[PostWithTags]:
         return await self.repository.find_all_by_tag_id(tag_id)
         
-    async def add_tag(self, post_id: int, tag_id: int) -> None:
+    async def add_tag(self, post_id: int, tag_id: int, user_id:int) -> None:
+        await self._check_owner(post_id,user_id)
+
         added = await self.repository.add_tag(post_id, tag_id)
 
         if not added:
             raise HTTPException(404, "Post or tag not found")
+    
+    async def _check_owner(self, post_id: int, user_id:int) -> None: 
+        post = await self.get_by_id(post_id)    
 
+        if post.user_id != user_id: 
+            raise HTTPException(403, "Access denied")
 
 async def get_post_service(repository:PostRepository = Depends(get_post_repository)) -> PostService:
     return PostService(repository)
