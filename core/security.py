@@ -3,6 +3,8 @@
 import jwt
 from pwdlib import PasswordHash
 from starlette.concurrency import run_in_threadpool
+import hashlib
+import secrets
 
 from core.config import settings
 
@@ -30,6 +32,11 @@ def create_access_token(user_id: int) -> str:
         payload, settings.jwt_secret_key.get_secret_value(), algorithm=ALGORITHM
     )
 
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(32)
+
+def hash_refresh_token(token:str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
 
 def get_token_user_id(token: str) -> int:
     payload = jwt.decode(

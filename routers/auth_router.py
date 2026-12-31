@@ -1,6 +1,6 @@
-﻿from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response
 
-from schemas.auth_schema import LoginRequest, RegisterRequest, TokenResponse
+from schemas.auth_schema import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
 from schemas.user_schema import UserResponse
 from services.auth_service import AuthService, get_auth_service
 
@@ -25,3 +25,14 @@ async def login(
     token = await service.login(request)
     response.headers["Cache-Control"] = "no-store"
     return token
+
+@router.post("/refresh", response_model=TokenResponse)
+async def refresh(request: RefreshRequest,response: Response,service: AuthService = Depends(get_auth_service)) -> TokenResponse:
+    token = await service.refresh(request)
+    response.headers["Cache-Control"] = "no-store"
+    return token
+
+@router.post("/logout", status_code=204)
+async def logout(request: RefreshRequest,service: AuthService = Depends(get_auth_service)):
+    await service.logout(request)
+    return Response(status_code=204)
