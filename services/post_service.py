@@ -1,5 +1,6 @@
 import math
-from fastapi import Depends, HTTPException
+from fastapi import Depends
+from exceptions.app_exceptions import AccessDeniedException, NotFoundException
 from models.user_role import UserRole
 from repositories.post_repository import PostRepository, get_post_repository
 
@@ -16,7 +17,7 @@ class PostService:
         post = await self.repository.save(user_id, request)
 
         if post is None:
-            raise HTTPException(404,"User not found")
+            raise NotFoundException("User not found")
         
         return post
         
@@ -34,7 +35,7 @@ class PostService:
         post = await self.repository.find_by_id(post_id)
 
         if post is None:
-            raise HTTPException(404,"Post not found")
+            raise NotFoundException("Post not found")
         
         return post
 
@@ -47,7 +48,7 @@ class PostService:
         post = await self.repository.update(post_id , request) 
 
         if post is None:
-            raise HTTPException(404,"Post not found")
+            raise NotFoundException("Post not found")
 
         return post
 
@@ -58,7 +59,7 @@ class PostService:
         deleted = await self.repository.delete(post_id) 
 
         if not deleted:
-            raise HTTPException(404,"Post not found") 
+            raise NotFoundException("Post not found") 
 
     async def get_all_posts_with_tags(self) -> list[PostWithTags]:
         return await self.repository.find_all_with_tags()
@@ -72,13 +73,13 @@ class PostService:
         added = await self.repository.add_tag(post_id, tag_id)
 
         if not added:
-            raise HTTPException(404, "Post or tag not found")
+            raise NotFoundException("Post or tag not found")
     
     async def _check_owner(self, post_id: int, current_user:UserResponse) -> None: 
         post = await self.get_by_id(post_id)    
 
         if post.user_id != current_user.id: 
-            raise HTTPException(403, "Access denied")
+            raise AccessDeniedException()
 
 async def get_post_service(repository:PostRepository = Depends(get_post_repository)) -> PostService:
     return PostService(repository)

@@ -1,4 +1,5 @@
-from fastapi import Depends, HTTPException
+from fastapi import Depends
+from exceptions.app_exceptions import NotFoundException
 
 from repositories.user_repository import(
     UserRepository,
@@ -21,7 +22,7 @@ class UserService:
         user = await self.repository.find_by_id(user_id)
 
         if user is None:
-            raise HTTPException(404,"User not found")
+            raise NotFoundException("User not found")
         
         return user
 
@@ -29,7 +30,7 @@ class UserService:
         user = await self.repository.update(user_id,request)
         
         if user is None:
-            raise HTTPException(404,"User not found")
+            raise NotFoundException("User not found")
 
         return user
     
@@ -37,7 +38,7 @@ class UserService:
         deleted = await self.repository.delete(user_id)
 
         if not deleted:
-            raise HTTPException(404,"User not found")
+            raise NotFoundException("User not found")
 
 async def get_user_service(repository:UserRepository = Depends(get_user_repository)) -> UserService:
     return UserService(repository)

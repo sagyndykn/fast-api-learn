@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
+from exceptions.app_exceptions import AccessDeniedException
 from services.user_service import UserService, get_user_service
 from schemas.user_schema import UserRequest, UserResponse
 from dependencies.auth_dependency import get_current_user
@@ -34,7 +35,7 @@ async def update_user(
     current_user: UserResponse = Depends(get_current_user)
 ):
     if current_user.id != user_id:
-        raise HTTPException(403, "You can only update your own profile")
+        raise AccessDeniedException("You can only update your own profile")
     return await service.update_user(user_id, request)
 
 
@@ -45,6 +46,6 @@ async def delete_user(
     current_user: UserResponse = Depends(get_current_user)
 ):
     if current_user.id != user_id:
-        raise HTTPException(403, "You can only delete your own profile")
+        raise AccessDeniedException("You can only delete your own profile")
     await service.delete_user(user_id)
     return Response(status_code=204)

@@ -1,4 +1,5 @@
-﻿from fastapi import Depends, HTTPException
+from fastapi import Depends
+from exceptions.app_exceptions import UnauthorizedException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
 
@@ -14,9 +15,8 @@ async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     repository: AuthRepository = Depends(get_auth_repository)
 ) -> UserResponse:
-    credentials_error = HTTPException(
-        status_code=401,
-        detail="Invalid or expired token",
+    credentials_error = UnauthorizedException(
+        message="Invalid or expired token",
         headers={"WWW-Authenticate": "Bearer"}
     )
     if credentials is None:

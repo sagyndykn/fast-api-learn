@@ -1,4 +1,5 @@
-from fastapi import Depends, HTTPException
+from fastapi import Depends
+from exceptions.app_exceptions import NotFoundException
 from repositories.tag_repository import TagRepository, get_tag_repository
 from schemas.tag_schema import TagRequest, TagResponse
 
@@ -17,7 +18,7 @@ class TagService:
         tag = await self.repository.find_by_id(tag_id)
 
         if tag is None:
-            raise HTTPException(404,"Tag not found")
+            raise NotFoundException("Tag not found")
         
         return tag
 
@@ -25,7 +26,7 @@ class TagService:
         tag = await self.repository.update(tag_id, request)
         
         if tag is None:
-            raise HTTPException(404,"Tag not found")
+            raise NotFoundException("Tag not found")
         
         return tag
 
@@ -33,7 +34,7 @@ class TagService:
         deleted = await self.repository.delete(tag_id)
         
         if not deleted:
-            raise HTTPException(404,"Tag not found")
+            raise NotFoundException("Tag not found")
     
 async def get_tag_service(repository:TagRepository = Depends(get_tag_repository)) -> TagService:
     return TagService(repository)

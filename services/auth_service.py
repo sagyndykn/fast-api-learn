@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
-from fastapi import Depends, HTTPException
+from fastapi import Depends
+from exceptions.app_exceptions import ConflictException, UnauthorizedException
 
 from core.config import settings
 from core.security import create_refresh_token, hash_password, hash_refresh_token, verify_password, create_access_token
@@ -23,19 +24,19 @@ class AuthService:
             password_hash=password_hash
         )
         if user is None:
-            raise HTTPException(409, "Email already exists")
+            raise ConflictException("Email already exists")
         return UserResponse.model_validate(user)
 
     async def login(self, request: LoginRequest) -> TokenResponse:
         user = await self.auth_repository.find_by_email(request.email)
         if user is None or user.password_hash is None:
-            raise HTTPException(401, "Incorrect email or password")
+            raise UnauthorizedException("Incorrect email or password")
 
         is_valid = await verify_password(
             request.password.get_secret_value(), user.password_hash
         )
         if not is_valid:
-            raise HTTPException(401, "Incorrect email or password")
+            raise UnauthorizedException("Incorrect email or password")
 
         access_token=create_access_token(user.id)
         refresh_token= create_refresh_token()
@@ -62,7 +63,7 @@ class AuthService:
             old_token_hash, new_token_hash, expires_at
         )
         if user_id is None:
-            raise HTTPException(401, "Invalid or expired refresh token")
+            raise UnauthorizedException("Invalid or expired refresh token")
 
         return TokenResponse(
             access_token=create_access_token(user_id),
