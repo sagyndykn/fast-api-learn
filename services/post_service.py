@@ -1,7 +1,9 @@
+import math
 from fastapi import Depends, HTTPException
 from models.user_role import UserRole
 from repositories.post_repository import PostRepository, get_post_repository
 
+from schemas.pagination_schema import PageResponse, PostSortField, SortOrder
 from schemas.post_schema import PostRequest,PostResponse, PostWithTags
 from schemas.user_schema import UserResponse
 
@@ -18,8 +20,15 @@ class PostService:
         
         return post
         
-    async def get_all_posts(self) -> list[PostResponse]:
-        return await self.repository.find_all()
+    async def get_all_posts(self, page:int, size:int, sort:PostSortField, order:SortOrder, user_id: int | None,search: str | None,tag_id:int|None) -> PageResponse[PostResponse]:
+        posts ,total = await self.repository.find_all(page,size,sort,order,user_id,search,tag_id)
+        return PageResponse(
+            items=posts,
+            page=page,
+            size=size,
+            total=total,
+            total_pages=math.ceil(total/size)
+        )
 
     async def get_by_id(self,post_id:int) -> PostResponse:
         post = await self.repository.find_by_id(post_id)

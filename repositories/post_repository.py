@@ -1,9 +1,10 @@
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, func
 from fastapi import Depends
 from sqlalchemy.dialects.postgresql import insert
 
+from schemas.pagination_schema import PostSortField, SortOrder
 from schemas.post_schema import PostRequest, PostResponse, PostWithTags
 from database import get_db
 from models.post import Post
@@ -35,15 +36,27 @@ class PostRepository:
             await self.db.flush()
             return PostResponse.model_validate(post)
     
-    async def find_all(self) -> list[PostResponse]:
-        statement = select(Post).order_by(Post.id)
+    async def find_all(self,page:int,size:int,sort:PostSortField,order:SortOrder,user_id:int|None,search:str|None,tag_id:int|None) -> tuple[list[PostResponse], int]:
+        filters = []
+        if user_id is not None:
+            filters.append(Post.user_id == user_id)
+        if search:
+            filters.append(Post.title.ilike(f"%{search}%"))
+        if tag_id is not None:
+            filters.append(Post.tags.any(Tag.id == tag_id))
+        offset = (page - 1) * size
+        column = Post.title if sort == PostSortField.TITLE else Post.id
+        ordering = column.desc() if order == SortOrder.DESC else column.asc()
+
+        statement = select(Post).where(*filters).order_by(ordering,Post.id).offset(offset).limit(size)
 
         posts = (await self.db.scalars(statement)).all()
 
-        return [
-            PostResponse.model_validate(post)
-            for post in posts
-        ]
+        total = await self.db.scalar(
+            select(func.count()).select_from(Post).where(*filters)
+        )
+
+        return [PostResponse.model_validate(post) for post in posts], total or 0
     
     async def find_all_by_user_id(self, user_id: int) -> list[PostResponse]:
         statement = (
